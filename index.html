@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Entregas - WILFRAN</title>
+  <style>
+    :root {
+      --rosado-principal: #ff758c;
+      --rosado-tech: #ff477e;
+      --rosado-neon: #ff007f;
+      --rosado-claro: #fff0f3;
+      --rosado-medio: #ffccd5;
+      --texto-oscuro: #2b0010;
+      --sombra: rgba(255, 117, 140, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      color: var(--texto-oscuro);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(-45deg, #fff0f5, #ffe3ec, #ffb3c6, #ffccd5, #fff0f3);
+      background-size: 400% 400%;
+      animation: gradientBGPink 14s ease infinite;
+      position: relative;
+    }
+
+    @keyframes gradientBGPink {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: 
+        radial-gradient(circle at 50% 50%, rgba(255, 71, 126, 0.1), transparent 70%),
+        linear-gradient(rgba(255, 0, 127, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 0, 127, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #login-screen {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(255, 240, 243, 0.96);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(8px);
+    }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 40px;
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 117, 140, 0.4);
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(255, 117, 140, 0.25);
+      width: 90%;
+      max-width: 380px;
+    }
+
+    .login-card h2 {
+      margin-bottom: 20px;
+      color: var(--rosado-tech);
+      font-weight: 800;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 8px;
+      border: 1px solid var(--rosado-principal);
+      background: #ffffff;
+      color: var(--texto-oscuro);
+      text-align: center;
+      font-size: 18px;
+      outline: none;
+    }
+
+    .login-card button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(45deg, var(--rosado-principal), var(--rosado-tech));
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(255, 71, 126, 0.3);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(15px);
+      border-bottom: 1px solid rgba(255, 71, 126, 0.2);
+      position: relative;
+      z-index: 10;
+      box-shadow: 0 4px 20px rgba(255, 117, 140, 0.05);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .osito-avatar {
+      font-size: 36px;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: osoBailando 0.8s infinite alternate ease-in-out;
+    }
+
+    @keyframes osoBailando {
+      0% { transform: rotate(-8deg) scale(0.95); }
+      100% { transform: rotate(8deg) scale(1.05); }
+    }
+
+    .wilfran-logo {
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(45deg, var(--rosado-neon), var(--rosado-tech));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 3px;
+      user-select: none;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    nav button {
+      padding: 8px 16px;
+      border: 1px solid rgba(255, 71, 126, 0.2);
+      border-radius: 12px;
+      cursor: pointer;
+      background: #ffffff;
+      color: var(--texto-oscuro);
+      font-weight: 600;
+      font-size: 14px;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+    }
+
+    nav button:hover {
+      background: var(--rosado-claro);
+    }
+
+    nav button.active {
+      background: linear-gradient(45deg, #ff6584, #ff477e);
+      color: #fff;
+      border-color: var(--rosado-tech);
+      box-shadow: 0 8px 20px rgba(255, 71, 140, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .sync-status {
+      font-size: 12px;
+      color: #059669;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .view-container {
+      display: none;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .view-container.active {
+      display: block;
+    }
+
+    .view-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      color: var(--texto-oscuro);
+      position: relative;
+      display: inline-block;
+    }
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 20px;
+      align-items: start;
+      position: relative;
+    }
+
+    @media (max-width: 900px) {
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+      }
+      header {
+        justify-content: center;
+      }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(255, 117, 140, 0.06);
+    }
+
+    .card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      color: #1a000a;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(43, 0, 16, 0.7);
+      margin-bottom: 4px;
+      padding-left: 2px;
+    }
+
+    input[type="text"], input[type="number"], input[type="datetime-local"], textarea {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 71, 126, 0.25);
+      background: #ffffff;
+      color: var(--texto-oscuro);
+      width: 100%;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--rosado-tech);
+      box-shadow: 0 0 0 3px rgba(255, 71, 126, 0.15);
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    button.btn-add {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(45deg, var(--rosado-principal), var(--rosado-tech));
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.3s;
+      box-shadow: 0 6px 15px rgba(255, 71, 126, 0.2);
+      margin-top: 5px;
+    }
+
+    button.btn-add:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 71, 126, 0.35);
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 15px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 10px 10px 40px;
+      font-size: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 71, 126, 0.25);
+    }
+
+    .search-box::before {
+      content: '🔍';
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      opacity: 0.6;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 15px;
+    }
+
+    .filter-btn {
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid transparent;
+      background: rgba(255, 117, 140, 0.15);
+      color: var(--texto-oscuro);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--rosado-tech);
+      color: #fff;
+    }
+
+    .decoracion-central {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.85;
+      animation: flotarMascota 4s ease-in-out infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    @keyframes flotarMascota {
+      0% { transform: translate(-50%, -50%) translateY(0px) rotate(0deg); }
+      50% { transform: translate(-50%, -50%) translateY(-15px) rotate(3deg); }
+      100% { transform: translate(-50%, -50%) translateY(0px) rotate(0deg); }
+    }
+
+    .decoracion-central img {
+      max-width: 220px;
+      filter: drop-shadow(0 10px 20px rgba(255,117,140,0.3));
+    }
+
+    @media (max-width: 1100px) {
+      .decoracion-central { display: none; }
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 117, 140, 0.15);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 550px;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background: rgba(255, 117, 140, 0.12);
+      color: var(--texto-oscuro);
+      font-weight: 700;
+      border-bottom: 2px solid rgba(255, 117, 140, 0.2);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      color: #3d0016;
+      border-bottom: 1px solid rgba(255, 117, 140, 0.08);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover {
+      background-color: rgba(255, 240, 243, 0.4);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-edit { 
+      background: #f59e0b; 
+      color: white; 
+      border: none; 
+      padding: 5px 10px; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .btn-delete { 
+      background: #ef4444; 
+      color: white; 
+      border: none; 
+      padding: 5px 10px; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .btn-edit:hover { background: #d97706; }
+    .btn-delete:hover { background: #dc2626; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(43, 0, 16, 0.4);
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: #ffffff;
+      border: 1px solid var(--rosado-principal);
+      padding: 25px;
+      border-radius: 16px;
+      text-align: center;
+      max-width: 380px;
+      width: 90%;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="login-screen">
+    <div class="login-card">
+      <h2>Acceso al Sistema</h2>
+      <input type="password" id="pass-input" placeholder="Ingrese contraseña">
+      <button onclick="validarPassword()">Ingresar</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-left">
+      <div class="osito-avatar">🐻</div>
+      <div class="wilfran-logo">WILFRAN</div>
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="cambiarVista('colegios', this)">Colegios</button>
+      <button class="nav-btn" onclick="cambiarVista('clientes', this)">Clientes</button>
+      <button class="nav-btn" onclick="cambiarVista('gastos', this)">Gastos de Hoy</button>
+      <button onclick="sincronizarConNube()" style="background: #10b981; color: white;">🔄 Sincronizar</button>
+    </nav>
+    <div class="sync-status" id="sync-status">🟢 En línea</div>
+  </header>
+
+  <div id="view-colegios" class="view-container active">
+    <div class="view-title">Colegios</div>
+    
+    <div class="dashboard-layout">
+      <div class="decoracion-central">
+        <img src="1.png" alt="Decoración Mascota" onerror="this.style.display='none'">
+      </div>
+
+      <div class="card">
+        <h3 id="col-form-title">Registrar Entrega a Colegio</h3>
+        <form id="form-colegio" onsubmit="guardarColegio(event)">
+          <input type="hidden" id="col-index">
+          
+          <div class="form-group">
+            <label>Nombre del Colegio</label>
+            <input type="text" id="col-nombre" placeholder="Nombre del Colegio" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Entregado A</label>
+            <input type="text" id="col-persona" placeholder="A quién se entregó" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Cantidad</label>
+            <input type="number" id="col-cantidad" placeholder="Cantidad entregada" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Fecha y Hora</label>
+            <input type="datetime-local" id="col-fecha" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Productos</label>
+            <textarea id="col-productos" placeholder="Detalle los productos llevados..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn-add">Guardar Registro Colegio</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Registros</h3>
+        <div class="search-box">
+          <input type="text" id="search-colegio" placeholder="Buscar por colegio..." oninput="renderColegios()">
+        </div>
+
+        <div class="filter-group">
+          <button class="filter-btn active" onclick="filtrarColegios('todos', this)">Todos</button>
+          <button class="filter-btn" onclick="filtrarColegios('hoy', this)">Entregas de Hoy</button>
+          <button class="filter-btn" onclick="filtrarColegios('semana', this)">Esta Semana</button>
+          <button class="filter-btn" onclick="filtrarColegios('mes', this)">Este Mes</button>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Colegio</th>
+                <th>Entregado a</th>
+                <th>Productos</th>
+                <th>Cant.</th>
+                <th>Fecha y Hora</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-colegios"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-clientes" class="view-container">
+    <div class="view-title">Clientes</div>
+    
+    <div class="dashboard-layout">
+      <div class="card">
+        <h3 id="cli-form-title">Registrar Entrega a Cliente</h3>
+        <form id="form-cliente" onsubmit="guardarCliente(event)">
+          <input type="hidden" id="cli-index">
+          
+          <div class="form-group">
+            <label>Nombre Cliente</label>
+            <input type="text" id="cli-nombre" placeholder="Nombre Cliente" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Cantidad</label>
+            <input type="number" id="cli-cantidad" placeholder="Cantidad de productos" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Precio Total (Bs.)</label>
+            <input type="number" step="0.01" id="cli-precio" placeholder="Precio Total (Bs.)" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Dirección / Lugar</label>
+            <input type="text" id="cli-direccion" placeholder="Lugar / Dirección de Entrega" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Fecha y Hora</label>
+            <input type="datetime-local" id="cli-fecha" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Productos</label>
+            <textarea id="cli-productos" placeholder="Detalle los productos llevados..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn-add">Guardar Registro Cliente</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Registros de Clientes</h3>
+        <div class="search-box">
+          <input type="text" id="search-cliente" placeholder="Buscar cliente, dirección o productos..." oninput="renderClientes()">
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Productos</th>
+                <th>Cant.</th>
+                <th>Precio Total</th>
+                <th>Dirección</th>
+                <th>Fecha y Hora</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-clientes"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-gastos" class="view-container">
+    <div class="view-title">Control de Gastos de Hoy</div>
+
+    <div class="dashboard-layout" style="grid-template-columns: 360px 1fr;">
+      <div class="card">
+        <h3>Registrar un Gasto Personal</h3>
+        <form id="form-gasto" onsubmit="guardarGasto(event)">
+          <div class="form-group">
+            <label>Monto Gastado (Bs.)</label>
+            <input type="number" step="0.01" id="gas-monto" placeholder="Ej. 25.50" required>
+          </div>
+          <div class="form-group">
+            <label>Concepto / Motivo</label>
+            <input type="text" id="gas-motivo" placeholder="¿En qué gastaste?" required>
+          </div>
+          <button type="submit" class="btn-add">Registrar Gasto</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Total Gastado Hoy: <span id="total-gasto-hoy" style="color: var(--rosado-tech); font-weight:800;">Bs. 0.00</span></h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Monto (Bs.)</th>
+                <th>Concepto / Motivo</th>
+                <th>Hora</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-gastos"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="modal">
+    <div class="modal-content">
+      <h3 style="color: var(--rosado-tech); margin-bottom:10px;">Confirmar Eliminación</h3>
+      <p id="modal-text" style="font-size: 15px; color: var(--texto-oscuro);">¿Estás seguro de eliminar este registro?</p>
+      <div class="modal-buttons">
+        <button class="btn-delete" id="btn-confirm-delete">Eliminar</button>
+        <button class="btn-edit" style="background:#6b7280" onclick="cerrarModal('confirm-modal')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // CONFIGURACIÓN DE NUBE (Reemplaza con tus llaves de JSONBin.io si deseas sincronización en línea)
+    const BIN_ID = 'TU_BIN_ID_AQUI'; 
+    const API_KEY = '$2a$10$TU_API_KEY_AQUI';
+
+    let colegios = JSON.parse(localStorage.getItem('colegios_v6')) || [];
+    let clientes = JSON.parse(localStorage.getItem('clientes_v6')) || [];
+    let gastos = JSON.parse(localStorage.getItem('gastos_v6')) || [];
+    
+    let filtroColegioActual = 'todos';
+    let elementoAEliminar = { tipo: '', index: null };
+
+    // Sincronización API Nube
+    async function guardarEnNube() {
+      localStorage.setItem('colegios_v6', JSON.stringify(colegios));
+      localStorage.setItem('clientes_v6', JSON.stringify(clientes));
+      localStorage.setItem('gastos_v6', JSON.stringify(gastos));
+      
+      if(BIN_ID === 'TU_BIN_ID_AQUI') return;
+
+      document.getElementById('sync-status').innerText = '🟡 Guardando...';
+      try {
+        await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': API_KEY
+          },
+          body: JSON.stringify({ colegios, clientes, gastos })
+        });
+        document.getElementById('sync-status').innerText = '🟢 Sincronizado';
+      } catch (e) {
+        document.getElementById('sync-status').innerText = '🔴 Error Sync';
+      }
+    }
+
+    async function sincronizarConNube() {
+      if(BIN_ID === 'TU_BIN_ID_AQUI') {
+        renderColegios();
+        renderClientes();
+        renderGastos();
+        return;
+      }
+
+      document.getElementById('sync-status').innerText = '🟡 Cargando...';
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+          headers: { 'X-Master-Key': API_KEY }
+        });
+        const data = await res.json();
+        if(data.record) {
+          colegios = data.record.colegios || [];
+          clientes = data.record.clientes || [];
+          gastos = data.record.gastos || [];
+          
+          localStorage.setItem('colegios_v6', JSON.stringify(colegios));
+          localStorage.setItem('clientes_v6', JSON.stringify(clientes));
+          localStorage.setItem('gastos_v6', JSON.stringify(gastos));
+
+          renderColegios();
+          renderClientes();
+          renderGastos();
+        }
+        document.getElementById('sync-status').innerText = '🟢 Actualizado';
+      } catch (e) {
+        document.getElementById('sync-status').innerText = '🔴 Error Sync';
+      }
+    }
+
+    function obtenerFechaHoraActual() {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      return now.toISOString().slice(0, 16);
+    }
+
+    function cargarFechasAutomaticas() {
+      const ahora = obtenerFechaHoraActual();
+      const inputCol = document.getElementById('col-fecha');
+      const inputCli = document.getElementById('cli-fecha');
+      
+      if (inputCol && !inputCol.value) inputCol.value = ahora;
+      if (inputCli && !inputCli.value) inputCli.value = ahora;
+    }
+
+    function validarPassword() {
+      const pass = document.getElementById('pass-input').value;
+      if (pass === '2027') {
+        document.getElementById('login-screen').style.display = 'none';
+      } else {
+        alert('Contraseña incorrecta. Intente de nuevo.');
+      }
+    }
+
+    function cambiarVista(vista, btn) {
+      document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      
+      document.getElementById(`view-${vista}`).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function guardarColegio(e) {
+      e.preventDefault();
+      const index = document.getElementById('col-index').value;
+
+      const data = {
+        nombre: document.getElementById('col-nombre').value,
+        persona: document.getElementById('col-persona').value,
+        productos: document.getElementById('col-productos').value,
+        cantidad: document.getElementById('col-cantidad').value,
+        fecha: document.getElementById('col-fecha').value || obtenerFechaHoraActual()
+      };
+
+      if (index === "") {
+        colegios.push(data);
+      } else {
+        colegios[index] = data;
+        document.getElementById('col-form-title').innerText = "Registrar Entrega a Colegio";
+      }
+
+      guardarEnNube();
+      document.getElementById('form-colegio').reset();
+      document.getElementById('col-index').value = "";
+      cargarFechasAutomaticas();
+      renderColegios();
+    }
+
+    function editarColegio(index) {
+      const item = colegios[index];
+      document.getElementById('col-nombre').value = item.nombre;
+      document.getElementById('col-persona').value = item.persona;
+      document.getElementById('col-productos').value = item.productos || '';
+      document.getElementById('col-cantidad').value = item.cantidad;
+      document.getElementById('col-fecha').value = item.fecha;
+      document.getElementById('col-index').value = index;
+      document.getElementById('col-form-title').innerText = "Editar Entrega a Colegio";
+    }
+
+    function filtrarColegios(filtro, btn) {
+      filtroColegioActual = filtro;
+      document.querySelectorAll('#view-colegios .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderColegios();
+    }
+
+    function renderColegios() {
+      const tbody = document.getElementById('tabla-colegios');
+      const busqueda = document.getElementById('search-colegio').value.toLowerCase();
+      tbody.innerHTML = '';
+      const ahora = new Date();
+
+      colegios.forEach((item, index) => {
+        const fItem = new Date(item.fecha);
+        let pasaFiltroTiempo = true;
+
+        if (filtroColegioActual === 'hoy') {
+          pasaFiltroTiempo = fItem.toDateString() === ahora.toDateString();
+        } else if (filtroColegioActual === 'semana') {
+          const diffDays = Math.ceil(Math.abs(ahora - fItem) / (1000 * 60 * 60 * 24));
+          pasaFiltroTiempo = diffDays <= 7;
+        } else if (filtroColegioActual === 'mes') {
+          pasaFiltroTiempo = fItem.getMonth() === ahora.getMonth() && fItem.getFullYear() === ahora.getFullYear();
+        }
+
+        const pasaBusqueda = item.nombre.toLowerCase().includes(busqueda) || 
+                             item.persona.toLowerCase().includes(busqueda) || 
+                             (item.productos && item.productos.toLowerCase().includes(busqueda));
+
+        if (pasaFiltroTiempo && pasaBusqueda) {
+          const fechaFormateada = new Date(item.fecha).toLocaleString([], {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute:'2-digit'});
+          tbody.innerHTML += `
+            <tr>
+              <td><strong>${item.nombre}</strong></td>
+              <td>${item.persona}</td>
+              <td>${item.productos || 'N/A'}</td>
+              <td>${item.cantidad} un.</td>
+              <td>${fechaFormateada}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-edit" onclick="editarColegio(${index})">Edit</button>
+                  <button class="btn-delete" onclick="confirmarEliminar('colegios', ${index})">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+      });
+    }
+
+    function guardarCliente(e) {
+      e.preventDefault();
+      const index = document.getElementById('cli-index').value;
+
+      const data = {
+        nombre: document.getElementById('cli-nombre').value,
+        productos: document.getElementById('cli-productos').value,
+        cantidad: document.getElementById('cli-cantidad').value,
+        precio: document.getElementById('cli-precio').value,
+        direccion: document.getElementById('cli-direccion').value,
+        fecha: document.getElementById('cli-fecha').value || obtenerFechaHoraActual()
+      };
+
+      if (index === "") {
+        clientes.push(data);
+      } else {
+        clientes[index] = data;
+        document.getElementById('cli-form-title').innerText = "Registrar Entrega a Cliente";
+      }
+
+      guardarEnNube();
+      document.getElementById('form-cliente').reset();
+      document.getElementById('cli-index').value = "";
+      cargarFechasAutomaticas();
+      renderClientes();
+    }
+
+    function editarCliente(index) {
+      const item = clientes[index];
+      document.getElementById('cli-nombre').value = item.nombre;
+      document.getElementById('cli-productos').value = item.productos || '';
+      document.getElementById('cli-cantidad').value = item.cantidad;
+      document.getElementById('cli-precio').value = item.precio;
+      document.getElementById('cli-direccion').value = item.direccion;
+      document.getElementById('cli-fecha').value = item.fecha;
+      document.getElementById('cli-index').value = index;
+      document.getElementById('cli-form-title').innerText = "Editar Entrega a Cliente";
+    }
+
+    function renderClientes() {
+      const tbody = document.getElementById('tabla-clientes');
+      const busqueda = document.getElementById('search-cliente').value.toLowerCase();
+      tbody.innerHTML = '';
+
+      clientes.forEach((item, index) => {
+        const pasaBusqueda = item.nombre.toLowerCase().includes(busqueda) || 
+                             item.direccion.toLowerCase().includes(busqueda) || 
+                             (item.productos && item.productos.toLowerCase().includes(busqueda));
+
+        if (pasaBusqueda) {
+          const fechaFormateada = new Date(item.fecha).toLocaleString([], {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute:'2-digit'});
+          tbody.innerHTML += `
+            <tr>
+              <td><strong>${item.nombre}</strong></td>
+              <td>${item.productos || 'N/A'}</td>
+              <td>${item.cantidad}</td>
+              <td>Bs. ${parseFloat(item.precio).toFixed(2)}</td>
+              <td>${item.direccion}</td>
+              <td>${fechaFormateada}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-edit" onclick="editarCliente(${index})">Edit</button>
+                  <button class="btn-delete" onclick="confirmarEliminar('clientes', ${index})">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+      });
+    }
+
+    function guardarGasto(e) {
+      e.preventDefault();
+      const data = {
+        monto: parseFloat(document.getElementById('gas-monto').value),
+        motivo: document.getElementById('gas-motivo').value,
+        fecha: new Date().toISOString()
+      };
+
+      gastos.push(data);
+      guardarEnNube();
+      document.getElementById('form-gasto').reset();
+      renderGastos();
+    }
+
+    function renderGastos() {
+      const tbody = document.getElementById('tabla-gastos');
+      const totalSpan = document.getElementById('total-gasto-hoy');
+      tbody.innerHTML = '';
+      const hoyStr = new Date().toDateString();
+      let totalHoy = 0;
+
+      gastos.forEach((item, index) => {
+        const fItem = new Date(item.fecha);
+        if (fItem.toDateString() === hoyStr) {
+          totalHoy += item.monto;
+          tbody.innerHTML += `
+            <tr>
+              <td><strong>Bs. ${item.monto.toFixed(2)}</strong></td>
+              <td>${item.motivo}</td>
+              <td>${fItem.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
+              <td>
+                <button class="btn-delete" onclick="confirmarEliminar('gastos', ${index})">Delete</button>
+              </td>
+            </tr>
+          `;
+        }
+      });
+      totalSpan.innerText = `Bs. ${totalHoy.toFixed(2)}`;
+    }
+
+    function confirmarEliminar(tipo, index) {
+      elementoAEliminar = { tipo, index };
+      document.getElementById('modal-text').innerText = `¿Estás seguro de eliminar este registro de ${tipo}?`;
+      document.getElementById('confirm-modal').style.display = 'flex';
+    }
+
+    function cerrarModal(idModal) {
+      document.getElementById(idModal).style.display = 'none';
+    }
+
+    document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+      const { tipo, index } = elementoAEliminar;
+      if (tipo === 'colegios') {
+        colegios.splice(index, 1);
+        renderColegios();
+      } else if (tipo === 'clientes') {
+        clientes.splice(index, 1);
+        renderClientes();
+      } else if (tipo === 'gastos') {
+        gastos.splice(index, 1);
+        renderGastos();
+      }
+      guardarEnNube();
+      cerrarModal('confirm-modal');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      cargarFechasAutomaticas();
+      sincronizarConNube();
+    });
+  </script>
+</body>
+</html>
